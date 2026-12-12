@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ray — Pre-Trade Solana Risk Gatekeeper</title>
+  <meta name="description" content="Ray audits Solana meme coins and tokenized stocks with CoinGecko Onchain Analyst data before you sign via Solana Mobile Wallet Adapter.">
+  <meta name="theme-color" content="#FAFAFA">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ray_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#scanner">Skip to scanner</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Ray Home">
+        <img src="assets/icon.png" alt="Ray icon" width="28" height="28" class="brand-icon">
+        <span class="brand-name">Ray</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#scanner">Scanner</a>
+        <a href="#demo">Demo</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#stocks">Stocks</a>
+        <a href="#widget">Widget</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <a class="btn btn-primary btn-compact" href="https://github.com/damien15-5/ray-seeker/releases/download/v1.0.0/Ray-v1.0.0.apk" download>
+          Get APK
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero & Live Scanner -->
+    <section class="hero-section">
+      <div class="container hero-container">
+        <p class="meta-line">Solana Mobile Seeker · CoinGecko Onchain Analyst</p>
+        <h1 class="hero-title">Pause before you ape.</h1>
+        <p class="hero-subtitle">
+          Ray audits any Solana meme coin, Pump.fun launch, or tokenized stock in real time using CoinGecko on-chain data—so you verify authorities, holder concentration, and liquidity before signing with Mobile Wallet Adapter.
+        </p>
+
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="https://github.com/damien15-5/ray-seeker/releases/download/v1.0.0/Ray-v1.0.0.apk" download>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download APK (125.3 MB)
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/damien15-5/ray-seeker" target="_blank" rel="noopener noreferrer">
+            View Source
+          </a>
+          <a class="btn btn-ghost" href="https://youtu.be/-sW5wy_T8Rk?si=664twraLEgwBnikk" target="_blank" rel="noopener noreferrer">
+            Watch Demo
+          </a>
+        </div>
+
+        <!-- Live Interactive Scanner -->
+        <div id="scanner" class="scanner-card">
+          <div class="scanner-top">
+            <div>
+              <h2 class="card-title">Live Token Risk Audit</h2>
+              <p class="card-desc">Queries the live Supabase Edge Function backed by CoinGecko Analyst &amp; DeepSeek.</p>
+            </div>
+            <span class="live-status" aria-live="polite">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Mainnet Data</span>
+            </span>
+          </div>
+
+          <form id="scanner-form" class="scanner-form" novalidate>
+            <label class="sr-only" for="token-input">Solana contract address, ticker, or X link</label>
+            <input
+              id="token-input"
+              class="scanner-input"
+              type="text"
+              placeholder="Paste Solana CA, ticker (JUP, NVDAx), or URL..."
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button id="scan-submit" class="btn btn-primary scan-btn" type="submit">Scan Token</button>
+          </form>
+
+          <div class="preset-row" role="group" aria-label="Sample tokens">
+            <span class="preset-label">Try:</span>
+            <button class="preset-btn" type="button" data-query="LIBRA">LIBRA</button>
+            <button class="preset-btn" type="button" data-query="Pippin">Pippin</button>
+            <button class="preset-btn" type="button" data-query="JUP">JUP</button>
+            <button class="preset-btn" type="button" data-query="NVDAx">NVDAx</button>
+          </div>
+
+          <div id="scanner-state" class="scanner-state" aria-live="polite">
+            <div class="loading-bar" aria-hidden="true"></div>
+            <p class="state-text">Fetching CoinGecko on-chain audit...</p>
+          </div>
+
+          <div id="scanner-error" class="scanner-error" hidden role="alert"></div>
+
+          <div id="scanner-result" class="scanner-result" hidden>
+            <div class="result-header">
+              <div class="result-identity">
+                <div class="token-heading">
+                  <span id="res-symbol" class="token-symbol">—</span>
+                  <span id="res-name" class="token-name">—</span>
+                </div>
+                <p id="res-address" class="token-address">—</p>
+              </div>
+              <div class="result-score-box">
+                <span id="res-verdict" class="verdict-label">—</span>
+                <span class="score-value"><span id="res-score">—</span><span class="score-max">/100</span></span>
+              </div>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-cell">
+                <span class="metric-label">Mainnet Price</span>
+                <span id="res-price" class="metric-val">—</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Pool Liquidity</span>
+                <span id="res-liquidity" class="metric-val">—</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Top 10 Holders</span>
+                <span id="res-top10" class="metric-val">—</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">24h Buys / Sells</span>
+                <span id="res-txs" class="metric-val">—</span>
+              </div>
+            </div>
+
+            <div id="res-counter-box" class="counter-box" hidden>
+              <div class="counter-head">
+                <span class="counter-label">Ray Recommendation</span>
+                <span id="res-counter-pair" class="counter-pair">—</span>
+              </div>
+              <p id="res-counter-note" class="counter-note">—</p>
+            </div>
+
+            <p id="res-roast" class="roast-note" hidden></p>
+
+            <details id="res-breakdown-details" class="breakdown-details">
+              <summary class="breakdown-summary">
+                <span>View 8-factor on-chain grading breakdown</span>
+                <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <p id="res-grading-summary" class="grading-summary"></p>
+              <div id="res-breakdown-list" class="breakdown-list"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Demo -->
+    <section id="demo" class="section border-top">
+      <div class="container narrow-container">
+        <div class="section-head">
+          <p class="section-kicker">Walkthrough</p>
+          <h2 class="section-title">Seeker MWA Signing &amp; Live Flow</h2>
+          <p class="section-lead">
+            Connecting via Mobile Wallet Adapter v2, scanning tokens from X and camera OCR, overriding Ray's caution, and settling SPL mirror receipts on Devnet.
+          </p>
+        </div>
+
+        <div class="video-frame">
+          <iframe
+            src="https://www.youtube.com/embed/-sW5wy_T8Rk?rel=0"
+            title="Ray Solana Seeker Hackathon Demo"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <div class="video-footer">
+          <span class="video-caption">Recorded on Android with Solana Mobile Wallet Adapter</span>
+          <a class="text-link" href="https://youtu.be/-sW5wy_T8Rk?si=664twraLEgwBnikk" target="_blank" rel="noopener noreferrer">
+            Open on YouTube
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CoinGecko & Solana Architecture -->
+    <section id="architecture" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Architecture</p>
+          <h2 class="section-title">CoinGecko Data Meets Solana Execution</h2>
+          <p class="section-lead">
+            Every verdict is computed server-side inside Supabase Edge Functions so keys stay private and scoring remains deterministic.
+          </p>
+        </div>
+
+        <div class="spec-grid">
+          <article class="spec-card">
+            <h3 class="spec-title">CoinGecko Onchain Analyst API</h3>
+            <p class="spec-intro">
+              Joins four CoinGecko Pro endpoints per lookup while batching cache refreshes cleanly below hackathon rate limits.
+            </p>
+            <dl class="spec-list">
+              <div class="spec-row">
+                <dt>Joined Endpoints</dt>
+                <dd><code>/tokens/{mint}</code>, <code>/info</code>, <code>/top_holders</code>, and <code>/pools/trending_pools</code></dd>
+              </div>
+              <div class="spec-row">
+                <dt>8 Graded Signals</dt>
+                <dd>GT Score, Mint Authority, Freeze Authority, LP-inclusive Top 10 %, Dev Holding %, Socials, Liquidity/MCap, and 24h Buy/Sell Ratio</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Dynamic Counter-Picks</dt>
+                <dd>Matched by market cap tier from live trending Solana pools when verdict is Caution or High Risk</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Pump.fun Resilience</dt>
+                <dd>Handles beta holder indexing windows gracefully and normalizes FDV when unverified market cap is null</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="spec-card">
+            <h3 class="spec-title">Solana Mobile MWA v2 &amp; Devnet Mirrors</h3>
+            <p class="spec-intro">
+              Honest paper execution backed by real cryptographic signatures and verifiable SPL token mints on Solana Devnet.
+            </p>
+            <dl class="spec-list">
+              <div class="spec-row">
+                <dt>Auto-Deployed SPL Mirrors</dt>
+                <dd>Clicking buy on a new token creates a Devnet SPL mint with Metaplex Metadata V3 and sends it to your wallet in ~3s</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Mainnet USD Valuation</dt>
+                <dd>Devnet balances always display live CoinGecko Mainnet prices inside the app so PnL tracks real market moves</dd>
+              </div>
+              <div class="spec-row">
+                <dt>One-Tap Judge Faucet</dt>
+                <dd>Built-in <code>0.20 SOL</code> Devnet airdrop lets testers fund fresh wallets in one tap before signing Memo receipts</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Printed Explorer Proof</dt>
+                <dd>Every follow or override trade logs its exact Solana Explorer Devnet transaction URL directly in chat</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Solana Tokenized Stocks -->
+    <section id="stocks" class="section border-top">
+      <div class="container">
+        <div class="stocks-header">
+          <div class="section-head tight">
+            <p class="section-kicker">Tokenized Equities</p>
+            <h2 class="section-title">13 Solana xStocks</h2>
+            <p class="section-lead">
+              Blue-chip equities on Solana, priced live via CoinGecko. Select any ticker to run a pre-trade safety scan.
+            </p>
+          </div>
+          <button id="refresh-stocks-btn" class="btn btn-secondary btn-small" type="button">Refresh Prices</button>
+        </div>
+
+        <div id="stocks-grid" class="stocks-grid" aria-live="polite">
+          <div class="stock-skeleton">Loading live xStocks feed...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- You vs Ray & Android Widget -->
+    <section id="widget" class="section border-top">
+      <div class="container">
+        <div class="widget-layout">
+          <div class="widget-copy">
+            <p class="section-kicker">Accountability</p>
+            <h2 class="section-title">You vs. Ray &amp; Home-Screen Widget</h2>
+            <p class="section-lead">
+              When you override Ray and sign anyway, Ray tracks your entry price alongside its rejected recommendation (<code>rec_*</code>) against live CoinGecko feeds.
+            </p>
+            <p class="widget-note">
+              Your native 4×2 Android widget reacts dynamically only when you go against Ray: laughing (😂) if your override drops, angry (😡) if your override beats the call.
+            </p>
+
+            <div class="mood-controls" role="tablist" aria-label="Simulate widget mood">
+              <button class="mood-btn" type="button" role="tab" aria-selected="false" data-mood="follow">
+                Follow Ray
+              </button>
+              <button class="mood-btn is-active" type="button" role="tab" aria-selected="true" data-mood="losing">
+                Override &amp; Losing
+              </button>
+              <button class="mood-btn" type="button" role="tab" aria-selected="false" data-mood="winning">
+                Override &amp; Winning
+              </button>
+            </div>
+          </div>
+
+          <div class="widget-stage">
+            <div id="android-widget" class="android-widget" data-mood="losing">
+              <div class="widget-bar">
+                <div class="widget-brand">
+                  <img src="assets/icon.png" alt="" width="18" height="18" class="widget-icon">
+                  <span>Ray Live</span>
+                </div>
+                <span id="widget-badge" class="widget-mode-tag">OVERRIDE · REKT</span>
+              </div>
+
+              <div class="widget-body">
+                <div id="widget-mood-face" class="widget-face" aria-label="Ray mood reaction">😂</div>
+                <div class="widget-stats">
+                  <div id="widget-headline" class="widget-headline">You: -38.4% · Ray: +14.2%</div>
+                  <p id="widget-subline" class="widget-subline">Overrode caution on $MEME — Ray's $JUP pick outperformed.</p>
+                </div>
+              </div>
+
+              <div class="widget-footer">
+                <span class="widget-sync">Synced 30s · CoinGecko Mainnet</span>
+                <button id="widget-paste-btn" class="widget-action-btn" type="button">Paste to Ray</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-App Entry Points -->
+    <section id="cross-app" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Android Native</p>
+          <h2 class="section-title">Four Ways Into Ray Without Switching Apps</h2>
+          <p class="section-lead">
+            Built for mobile speed when someone drops a contract address in X, Telegram, or on another screen.
+          </p>
+        </div>
+
+        <ol class="flow-list">
+          <li class="flow-item">
+            <span class="flow-num">01</span>
+            <div class="flow-content">
+              <h3 class="flow-title">Status-Bar Notification Shortcut</h3>
+              <p class="flow-desc">Pin a persistent Ray tile in your Android notification shade so one tap opens the scanner straight over any feed.</p>
+            </div>
+          </li>
+          <li class="flow-item">
+            <span class="flow-num">02</span>
+            <div class="flow-content">
+              <h3 class="flow-title">Floating Bubble Auto-Detect</h3>
+              <p class="flow-desc"><code>RayBubbleService.kt</code> surfaces an unobtrusive <em>Forward to Ray</em> trigger the moment a Solana CA or post link hits your clipboard.</p>
+            </div>
+          </li>
+          <li class="flow-item">
+            <span class="flow-num">03</span>
+            <div class="flow-content">
+              <h3 class="flow-title">System Share &amp; Text Selection</h3>
+              <p class="flow-desc">Registered Android <code>ACTION_SEND</code> and <code>PROCESS_TEXT</code> intents let you highlight text in X or Telegram and tap <em>Scan with Ray</em>.</p>
+            </div>
+          </li>
+          <li class="flow-item">
+            <span class="flow-num">04</span>
+            <div class="flow-content">
+              <h3 class="flow-title">Camera QR &amp; On-Device OCR</h3>
+              <p class="flow-desc">Point your camera at a QR code or raw printed 32–44 char Base58 address on another screen—ML Kit reads and audits it instantly.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer border-top">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-title-row">
+          <img src="assets/icon.png" alt="" width="22" height="22" class="brand-icon">
+          <span class="brand-name">Ray</span>
+        </div>
+        <p class="footer-attr">
+          Market, holder, and on-chain safety telemetry powered by <strong>CoinGecko Analyst API</strong>.
+          Wallet authentication and Devnet transaction receipts built with <strong>Solana Mobile MWA</strong>.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/damien15-5/ray-seeker/releases/download/v1.0.0/Ray-v1.0.0.apk" download>APK v1.0.0</a>
+        <a href="https://github.com/damien15-5/ray-seeker" target="_blank" rel="noopener noreferrer">App Repo</a>
+        <a href="https://github.com/damien15-5/ray-website" target="_blank" rel="noopener noreferrer">Website Repo</a>
+        <a href="https://youtu.be/-sW5wy_T8Rk?si=664twraLEgwBnikk" target="_blank" rel="noopener noreferrer">YouTube Demo</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
